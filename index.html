@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Precision Physiotherapy Probability Calculator</title>
+  <style>
+    :root {
+      --bg: #f6f8fb;
+      --ink: #17202a;
+      --muted: #5f6b76;
+      --line: #d9e1ea;
+      --panel: #ffffff;
+      --accent: #256f91;
+      --accent-2: #c85d45;
+      --good: #2f8a5f;
+      --mid: #bd7b1d;
+      --low: #9b3d3d;
+      --shadow: 0 16px 34px rgba(21, 33, 48, 0.10);
+      font-family: "Segoe UI", Arial, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--ink); letter-spacing: 0; }
+    main { min-height: 100vh; display: grid; grid-template-rows: auto 1fr auto; }
+    header { background: #fff; border-bottom: 1px solid var(--line); padding: 22px 32px 18px; }
+    .header-inner { max-width: 1220px; margin: 0 auto; display: flex; align-items: end; justify-content: space-between; gap: 24px; }
+    h1 { margin: 0 0 8px; font-size: 27px; line-height: 1.2; font-weight: 760; }
+    .subtitle { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.45; }
+    .version { color: var(--muted); font-size: 13px; white-space: nowrap; padding-bottom: 2px; }
+    .workspace { max-width: 1220px; width: 100%; margin: 0 auto; padding: 28px 32px 34px; display: grid; grid-template-columns: minmax(560px, 1fr) minmax(360px, 430px); gap: 22px; align-items: start; }
+    .tool-surface, .result-surface { background: var(--panel); border: 1px solid var(--line); box-shadow: var(--shadow); border-radius: 8px; }
+    .tool-surface { padding: 22px; }
+    .result-surface { position: sticky; top: 18px; padding: 24px; }
+    .section-title { margin: 0 0 14px; font-size: 16px; font-weight: 750; color: #24313d; }
+    .input-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+    label { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 7px; font-size: 13px; color: #2c3946; font-weight: 650; }
+    .value { color: var(--accent); font-variant-numeric: tabular-nums; white-space: nowrap; }
+    select { width: 100%; height: 42px; border: 1px solid #cbd6e2; border-radius: 6px; padding: 0 11px; font-size: 15px; color: var(--ink); background: #fff; outline: none; }
+    input[type="range"] { width: 100%; accent-color: var(--accent); }
+    .segmented { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border: 1px solid #cbd6e2; border-radius: 7px; overflow: hidden; background: #fff; }
+    .segmented button { min-height: 42px; border: 0; border-right: 1px solid #cbd6e2; background: #fff; color: #30404f; font-size: 14px; font-weight: 650; cursor: pointer; }
+    .segmented button:last-child { border-right: 0; }
+    .segmented button.active { background: var(--accent); color: white; }
+    .divider { margin: 22px 0 18px; border-top: 1px solid var(--line); }
+    .actions { display: flex; gap: 10px; margin-top: 22px; flex-wrap: wrap; }
+    .action { height: 40px; border: 1px solid #cbd6e2; border-radius: 6px; padding: 0 14px; font-size: 14px; font-weight: 700; cursor: pointer; background: #fff; color: #24313d; }
+    .action.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .probability-block { display: grid; gap: 12px; justify-items: center; padding: 10px 0 14px; }
+    .gauge { width: 240px; height: 132px; position: relative; }
+    .gauge svg { width: 240px; height: 132px; display: block; }
+    .prob { position: absolute; left: 0; right: 0; top: 50px; text-align: center; font-size: 42px; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .risk-label { font-size: 15px; font-weight: 760; color: #24313d; }
+    .bars { margin-top: 16px; display: grid; gap: 10px; }
+    .bar-row { display: grid; gap: 5px; }
+    .bar-head { display: flex; justify-content: space-between; font-size: 13px; color: var(--muted); }
+    .bar { height: 11px; background: #e7edf3; border-radius: 999px; overflow: hidden; }
+    .bar-fill { height: 100%; width: 0; background: var(--accent); transition: width 180ms ease; }
+    .bar-fill.usual { background: #9aa8b4; }
+    .bar-fill.delta { background: var(--accent-2); }
+    .compare { margin-top: 18px; display: grid; gap: 10px; }
+    .metric { border-top: 1px solid var(--line); padding-top: 12px; display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: center; font-size: 14px; }
+    .metric span:last-child { font-weight: 760; font-variant-numeric: tabular-nums; }
+    .drivers { margin-top: 20px; border-top: 1px solid var(--line); padding-top: 16px; }
+    .drivers ul { margin: 8px 0 0; padding-left: 18px; color: #33414f; font-size: 13px; line-height: 1.6; }
+    footer { border-top: 1px solid var(--line); background: #fff; padding: 14px 32px; color: var(--muted); font-size: 12px; }
+    footer div { max-width: 1220px; margin: 0 auto; }
+    @media (max-width: 980px) { .workspace { grid-template-columns: 1fr; } .result-surface { position: static; } }
+    @media (max-width: 660px) { header { padding: 18px; } .header-inner { display: block; } .workspace { padding: 18px; } .input-grid { grid-template-columns: 1fr; } h1 { font-size: 22px; } }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="header-inner">
+      <div>
+        <h1>Precision Physiotherapy Probability Calculator</h1>
+        <p class="subtitle">Endpoint: 12-week combined clinical success after treatment for chronic cervical radicular pain.</p>
+      </div>
+      <div class="version">Research model v0.1 | n=166</div>
+    </div>
+  </header>
+  <section class="workspace">
+    <form class="tool-surface" id="calculator">
+      <h2 class="section-title">Treatment and Stratification</h2>
+      <div class="input-grid">
+        <div class="field">
+          <label>Treatment strategy</label>
+          <div class="segmented" data-field="group">
+            <button type="button" data-value="1" class="active">Phenotype-guided</button>
+            <button type="button" data-value="0">Usual care</button>
+          </div>
+          <input type="hidden" id="group" value="1">
+        </div>
+        <div class="field">
+          <label for="phenotype">Mechanistic phenotype</label>
+          <select id="phenotype">
+            <option value="Central">Central sensitization / modulation impaired</option>
+            <option value="Mixed" selected>Mixed phenotype</option>
+            <option value="Peripheral">Peripheral mechanical sensitivity</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>High irritability</label>
+          <div class="segmented" data-field="irritability_high">
+            <button type="button" data-value="1">Yes</button>
+            <button type="button" data-value="0" class="active">No</button>
+          </div>
+          <input type="hidden" id="irritability_high" value="0">
+        </div>
+        <div class="field">
+          <label for="home_adherence_pct">Home-exercise adherence <span class="value" id="home_adherence_pct_value">82%</span></label>
+          <input id="home_adherence_pct" type="range" min="40" max="100" step="1" value="82">
+        </div>
+      </div>
+      <div class="divider"></div>
+      <h2 class="section-title">Baseline Clinical Measures</h2>
+      <div class="input-grid">
+        <div class="field"><label for="ndi_t0">NDI baseline <span class="value" id="ndi_t0_value">54</span></label><input id="ndi_t0" type="range" min="0" max="100" step="1" value="54"></div>
+        <div class="field"><label for="arm_nprs_t0">Arm pain NPRS <span class="value" id="arm_nprs_t0_value">6.0</span></label><input id="arm_nprs_t0" type="range" min="0" max="10" step="0.1" value="6.0"></div>
+        <div class="field"><label for="csi_t0">CSI <span class="value" id="csi_t0_value">42</span></label><input id="csi_t0" type="range" min="0" max="100" step="1" value="42"></div>
+        <div class="field"><label for="paindetect_t0">painDETECT <span class="value" id="paindetect_t0_value">18</span></label><input id="paindetect_t0" type="range" min="0" max="38" step="1" value="18"></div>
+        <div class="field"><label for="tsk_t0">TSK <span class="value" id="tsk_t0_value">39</span></label><input id="tsk_t0" type="range" min="17" max="68" step="1" value="39"></div>
+        <div class="field"><label for="jpe_t0">Joint position error <span class="value" id="jpe_t0_value">5.8 deg</span></label><input id="jpe_t0" type="range" min="0" max="12" step="0.1" value="5.8"></div>
+        <div class="field"><label for="cpm_t0">CPM baseline <span class="value" id="cpm_t0_value">0.10</span></label><input id="cpm_t0" type="range" min="-0.10" max="0.35" step="0.01" value="0.10"></div>
+      </div>
+      <div class="actions">
+        <button class="action primary" type="button" id="presetTypical">Typical patient</button>
+        <button class="action" type="button" id="presetCentral">High central burden</button>
+        <button class="action" type="button" id="resetBtn">Reset</button>
+      </div>
+    </form>
+    <aside class="result-surface">
+      <h2 class="section-title">Predicted Probability</h2>
+      <div class="probability-block">
+        <div class="gauge" aria-live="polite">
+          <svg viewBox="0 0 240 132">
+            <path d="M 28 112 A 92 92 0 0 1 212 112" fill="none" stroke="#e4ebf2" stroke-width="22" stroke-linecap="round"/>
+            <path id="gaugeArc" d="M 28 112 A 92 92 0 0 1 212 112" fill="none" stroke="#256f91" stroke-width="22" stroke-linecap="round" pathLength="100" stroke-dasharray="0 100"/>
+          </svg>
+          <div class="prob" id="probability">--%</div>
+        </div>
+        <div class="risk-label" id="riskLabel">Calculating</div>
+      </div>
+      <div class="bars">
+        <div class="bar-row"><div class="bar-head"><span>Phenotype-guided strategy</span><span id="guidedText">--%</span></div><div class="bar"><div class="bar-fill" id="guidedBar"></div></div></div>
+        <div class="bar-row"><div class="bar-head"><span>Usual guideline care</span><span id="usualText">--%</span></div><div class="bar"><div class="bar-fill usual" id="usualBar"></div></div></div>
+        <div class="bar-row"><div class="bar-head"><span>Individualized absolute gain</span><span id="deltaText">--%</span></div><div class="bar"><div class="bar-fill delta" id="deltaBar"></div></div></div>
+      </div>
+      <div class="compare">
+        <div class="metric"><span>Current strategy probability</span><span id="currentMetric">--%</span></div>
+        <div class="metric"><span>Linear predictor</span><span id="logitMetric">--</span></div>
+        <div class="metric"><span>Probability tier</span><span id="tierMetric">--</span></div>
+      </div>
+      <div class="drivers">
+        <h2 class="section-title">Current Signal Profile</h2>
+        <ul id="drivers"></ul>
+      </div>
+    </aside>
+  </section>
+  <footer><div>Model coefficients are stored with the calculator package and can be refitted when a new study dataset is locked.</div></footer>
+</main>
+<script>
+  const COEF = {intercept:-7.921729,group:1.896045,ndi_t0:0.011189,arm_nprs_t0:0.160645,csi_t0:0.001892,cpm_t0:7.619491,paindetect_t0:0.031122,tsk_t0:-0.006079,jpe_t0:0.186381,home_adherence_pct:0.026785,irritability_high:0.236677,phenotypeMixed:0.171457,phenotypePeripheral:-0.046366};
+  const DEFAULTS = {group:1,phenotype:"Mixed",irritability_high:0,home_adherence_pct:82,ndi_t0:54,arm_nprs_t0:6.0,csi_t0:42,paindetect_t0:18,tsk_t0:39,jpe_t0:5.8,cpm_t0:0.10};
+  const CENTRAL_PRESET = {group:1,phenotype:"Central",irritability_high:1,home_adherence_pct:84,ndi_t0:58,arm_nprs_t0:6.4,csi_t0:52,paindetect_t0:23,tsk_t0:43,jpe_t0:6.6,cpm_t0:0.04};
+  const fields = ["group","phenotype","irritability_high","home_adherence_pct","ndi_t0","arm_nprs_t0","csi_t0","paindetect_t0","tsk_t0","jpe_t0","cpm_t0"];
+  const number = id => Number(document.getElementById(id).value);
+  function values(overrideGroup=null){const ph=document.getElementById("phenotype").value; return {group:overrideGroup===null?number("group"):overrideGroup, phenotype:ph, irritability_high:number("irritability_high"), home_adherence_pct:number("home_adherence_pct"), ndi_t0:number("ndi_t0"), arm_nprs_t0:number("arm_nprs_t0"), csi_t0:number("csi_t0"), paindetect_t0:number("paindetect_t0"), tsk_t0:number("tsk_t0"), jpe_t0:number("jpe_t0"), cpm_t0:number("cpm_t0"), phenotypeMixed:ph==="Mixed"?1:0, phenotypePeripheral:ph==="Peripheral"?1:0};}
+  function logit(v){return COEF.intercept+COEF.group*v.group+COEF.ndi_t0*v.ndi_t0+COEF.arm_nprs_t0*v.arm_nprs_t0+COEF.csi_t0*v.csi_t0+COEF.cpm_t0*v.cpm_t0+COEF.paindetect_t0*v.paindetect_t0+COEF.tsk_t0*v.tsk_t0+COEF.jpe_t0*v.jpe_t0+COEF.home_adherence_pct*v.home_adherence_pct+COEF.irritability_high*v.irritability_high+COEF.phenotypeMixed*v.phenotypeMixed+COEF.phenotypePeripheral*v.phenotypePeripheral;}
+  const probability = v => 1/(1+Math.exp(-logit(v)));
+  const pct = x => `${Math.round(x*100)}%`;
+  function tier(p){if(p>=0.70)return["High probability","high"]; if(p>=0.40)return["Intermediate probability","mid"]; return["Low probability","low"];}
+  function setGauge(p){const arc=document.getElementById("gaugeArc"); const color=p>=0.70?"#2f8a5f":p>=0.40?"#bd7b1d":"#9b3d3d"; arc.style.stroke=color; arc.style.strokeDasharray=`${Math.max(0,Math.min(100,p*100))} 100`; document.getElementById("probability").textContent=pct(p); document.getElementById("probability").style.color=color;}
+  function updateRangeLabels(){const map={home_adherence_pct:`${number("home_adherence_pct").toFixed(0)}%`,ndi_t0:number("ndi_t0").toFixed(0),arm_nprs_t0:number("arm_nprs_t0").toFixed(1),csi_t0:number("csi_t0").toFixed(0),paindetect_t0:number("paindetect_t0").toFixed(0),tsk_t0:number("tsk_t0").toFixed(0),jpe_t0:`${number("jpe_t0").toFixed(1)} deg`,cpm_t0:number("cpm_t0").toFixed(2)}; Object.entries(map).forEach(([id,text])=>document.getElementById(`${id}_value`).textContent=text);}
+  function driverList(v,pGuided,pUsual){const items=[]; const delta=pGuided-pUsual; if(delta>=0.25)items.push("The model favors phenotype-guided care for this profile."); if(v.phenotype==="Central")items.push("Central sensitization / modulation impairment is prominent; CSI and CPM are priority follow-up markers."); if(v.phenotype==="Mixed")items.push("Mixed phenotype: both mechanical sensitivity and pain-modulation markers matter."); if(v.irritability_high===1)items.push("High irritability supports careful dose selection and slower progression."); if(v.csi_t0>=40)items.push("CSI is elevated and contributes to the mechanistic burden profile."); if(v.paindetect_t0>=19)items.push("painDETECT is high, supporting a neuropathic-pain component."); if(v.cpm_t0<0.10)items.push("CPM is impaired and may be a useful treatment-response marker."); if(v.home_adherence_pct>=80)items.push("High home-exercise adherence contributes favorably to the probability estimate."); if(!items.length)items.push("No dominant high-weight signal is present in the current input profile."); return items.slice(0,5);}
+  function calculate(){updateRangeLabels(); const current=values(); const currentProb=probability(current); const currentLogit=logit(current); const guidedProb=probability(values(1)); const usualProb=probability(values(0)); const delta=guidedProb-usualProb; const [riskText,riskClass]=tier(currentProb); setGauge(currentProb); const risk=document.getElementById("riskLabel"); risk.textContent=riskText; risk.style.color=riskClass==="high"?"var(--good)":riskClass==="mid"?"var(--mid)":"var(--low)"; document.getElementById("guidedText").textContent=pct(guidedProb); document.getElementById("usualText").textContent=pct(usualProb); document.getElementById("deltaText").textContent=`${delta>=0?"+":""}${Math.round(delta*100)}%`; document.getElementById("guidedBar").style.width=`${Math.max(0,guidedProb*100)}%`; document.getElementById("usualBar").style.width=`${Math.max(0,usualProb*100)}%`; document.getElementById("deltaBar").style.width=`${Math.max(0,Math.min(100,delta*100))}%`; document.getElementById("currentMetric").textContent=pct(currentProb); document.getElementById("logitMetric").textContent=currentLogit.toFixed(2); document.getElementById("tierMetric").textContent=riskText; const list=document.getElementById("drivers"); list.innerHTML=""; driverList(current,guidedProb,usualProb).forEach(text=>{const li=document.createElement("li"); li.textContent=text; list.appendChild(li);});}
+  function setSegment(field,value){document.getElementById(field).value=value; document.querySelectorAll(`.segmented[data-field="${field}"] button`).forEach(button=>button.classList.toggle("active",button.dataset.value===String(value)));}
+  function applyPreset(preset){fields.forEach(field=>{if(field==="group"||field==="irritability_high")setSegment(field,preset[field]); else document.getElementById(field).value=preset[field];}); calculate();}
+  document.querySelectorAll(".segmented button").forEach(button=>button.addEventListener("click",()=>{setSegment(button.parentElement.dataset.field,button.dataset.value); calculate();}));
+  document.querySelectorAll("input[type='range'], select").forEach(el=>{el.addEventListener("input",calculate); el.addEventListener("change",calculate);});
+  document.getElementById("presetTypical").addEventListener("click",()=>applyPreset(DEFAULTS));
+  document.getElementById("presetCentral").addEventListener("click",()=>applyPreset(CENTRAL_PRESET));
+  document.getElementById("resetBtn").addEventListener("click",()=>applyPreset(DEFAULTS));
+  applyPreset(DEFAULTS);
+</script>
+</body>
+</html>

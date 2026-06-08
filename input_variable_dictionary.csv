@@ -1,0 +1,12 @@
+variable,label,type,range_or_coding,unit_or_scale
+group,Treatment strategy,categorical,"0=usual guideline care; 1=phenotype-guided precision physiotherapy",
+phenotype,Mechanistic phenotype,categorical,"Central; Mixed; Peripheral",
+irritability_high,High irritability,binary,"0=no; 1=yes",
+home_adherence_pct,Home-exercise adherence,continuous,"40-100",percent
+ndi_t0,Neck Disability Index baseline,continuous,"0-100",points
+arm_nprs_t0,Arm pain NPRS baseline,continuous,"0-10",points
+csi_t0,Central Sensitization Inventory baseline,continuous,"0-100",points
+cpm_t0,Conditioned pain modulation baseline,continuous,"-0.20 to 0.40",continuous response
+paindetect_t0,painDETECT baseline,continuous,"0-38",points
+tsk_t0,Tampa Scale for Kinesiophobia baseline,continuous,"17-68",points
+jpe_t0,Cervical joint-position error baseline,continuous,"1-12",degrees

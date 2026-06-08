@@ -1,0 +1,29 @@
+{
+  "model_name": "12-week combined clinical success prediction model",
+  "version": "research_v0.1",
+  "outcome": "Combined clinical success at 12 weeks",
+  "formula": "p = 1 / (1 + exp(-logit))",
+  "coding": {
+    "group": "0=usual guideline care, 1=phenotype-guided precision physiotherapy",
+    "phenotype": "Central is reference; Mixed and Peripheral are dummy coded",
+    "irritability_high": "0=no, 1=yes"
+  },
+  "coefficients": {
+    "intercept": -7.921729,
+    "group": 1.896045,
+    "ndi_t0": 0.011189,
+    "arm_nprs_t0": 0.160645,
+    "csi_t0": 0.001892,
+    "cpm_t0": 7.619491,
+    "paindetect_t0": 0.031122,
+    "tsk_t0": -0.006079,
+    "jpe_t0": 0.186381,
+    "home_adherence_pct": 0.026785,
+    "irritability_high": 0.236677,
+    "phenotype_mixed": 0.171457,
+    "phenotype_peripheral": -0.046366
+  },
+  "apparent_auc": 0.785063,
+  "cross_validated_auc": 0.680503,
+  "brier_score": 0.17803
+}
